@@ -1,0 +1,82 @@
+# E ai Dev!
+# Este é um arquivo YAML que define valores padrão para o ambiente STAGING (DEV).
+# Para HOM, use a branch sandbox. Para PRD, use a branch production.
+# Documentação: https://github.com/org-rml/rml-template-srv-config
+#
+# 'labels'       → metadados dos recursos Kubernetes
+# 'replicaCount' → número de réplicas (ignorado quando HPA estiver ativo)
+# 'name'         → nome da aplicação
+# 'strategy'     → estratégia de rolling update
+# 'service.port' → porta da aplicação
+# 'probes'       → health checks (startup, liveness, readiness)
+# 'resources'    → cpu/memory requests e limits
+# 'autoscaling'  → HPA por CPU ou memória
+# 'configmap'    → variáveis de ambiente não-sensíveis (secrets gerenciados externamente)
+
+global:
+
+  labels:
+    ambiente: STAGING
+    dominio: SERVICE_DOMAIN
+    projeto: SERVICE_PROJECT
+
+  replicaCount: 1
+  name: SERVICE_NAME
+
+  strategy:
+    rollingUpdate:
+      maxSurge: 50%
+      maxUnavailable: 0
+
+  service:
+    port: SERVICE_PORT
+
+  probes:
+    startupProbe:
+      httpGet:
+        path: "/actuator/health/liveness"
+      initialDelaySeconds: 30
+      failureThreshold: 10
+      successThreshold: 1
+      periodSeconds: 30
+      timeoutSeconds: 10
+    livenessProbe:
+      httpGet:
+        path: "/actuator/health/liveness"
+      initialDelaySeconds: 30
+      failureThreshold: 4
+      successThreshold: 1
+      periodSeconds: 30
+      timeoutSeconds: 10
+    readinessProbe:
+      httpGet:
+        path: "/actuator/health/readiness"
+      initialDelaySeconds: 20
+      failureThreshold: 10
+      successThreshold: 1
+      periodSeconds: 30
+      timeoutSeconds: 10
+
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+  autoscaling:
+    enabled:
+      cpu: true
+      memory: false
+      minReplicas: 1
+      maxReplicas: 2
+      targetCPUUtilizationPercentage: 80
+
+  configmap:
+    ENVIRONMENT: STAGING
+    SERVER_PORT: "SERVICE_PORT"
+    LOG_LEVEL: "INFO"
+    DB_HOST: "postgres-dev"
+    DB_PORT: "5432"
+    DB_NAME: "SERVICE_DB_NAME"
