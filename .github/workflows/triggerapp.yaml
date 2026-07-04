@@ -3,7 +3,6 @@ name: Trigger Workflow App
 on:
   push:
     branches:
-      - staging
       - sandbox
       - production
     paths-ignore:

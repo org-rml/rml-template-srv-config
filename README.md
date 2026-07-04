@@ -1,43 +1,31 @@
 # rml-template-srv-config
 
-Template de repositório de configuração GitOps para serviços `rml-srv-*`.  
-Usado em conjunto com ArgoCD para deploy em múltiplos environments (DEV / HOM / PRD).
+Template de repositório de configuração para serviços `rml-srv-*`.  
+Fluxo padrão: `sandbox` (homologação) e `production` (produção), com opção de evoluir para GitOps/ArgoCD no futuro.
 
 ---
 
 ## Estrutura
 
 ```
-dev/
-  deployment.yaml   ← image tag atualizada pelo CI automaticamente
-  service.yaml
-  configmap.yaml    ← variáveis não-sensíveis por env
-hom/
-  deployment.yaml
-  service.yaml
-  configmap.yaml
-prd/
-  deployment.yaml
-  service.yaml
-  configmap.yaml
-argocd/
-  app-dev.yaml      ← ArgoCD Application por environment
-  app-hom.yaml
-  app-prd.yaml
+values.yaml          ← parâmetros de ambiente (defaults para sandbox)
+values-version.yaml  ← tag da imagem atualizada pelo CI
+.github/workflows/
+  check-config.yaml  ← valida chart em PR para sandbox/production
+  triggerapp.yaml    ← dispara evento para o repositório da aplicação
 ```
 
 ## Como usar
 
 1. Use este repositório como template no GitHub
 2. Renomeie para `SERVICE_NAME-config` (ex: `rml-srv-auth-sovarais-config`)
-3. Substitua `SERVICE_NAME`, `SERVICE_PORT`, `DB_NAME` nos manifests
-4. Configure secrets K8s fora do repositório (Vault / Sealed Secrets / External Secrets)
-5. Aplique os ArgoCD Applications no cluster
+3. Substitua `SERVICE_NAME`, `SERVICE_PORT`, `DB_NAME` nos arquivos de values
+4. Mantenha branch `sandbox` para validação e `production` para produção
+5. (Opcional) Quando evoluir para GitOps, adicione a pasta `argocd/` com as Applications
 
 ## Convenção de namespaces
 
 | Environment | Namespace K8s        |
 |-------------|----------------------|
-| DEV         | `sovarais-dev`       |
 | HOM         | `sovarais-hom`       |
 | PRD         | `sovarais-prd`       |

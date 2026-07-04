@@ -1,5 +1,5 @@
 # E ai Dev!
-# Este é um arquivo YAML que define valores padrão para o ambiente STAGING (DEV).
+# Este é um arquivo YAML que define valores padrão para o ambiente SANDBOX (HOM).
 # Para HOM, use a branch sandbox. Para PRD, use a branch production.
 # Documentação: https://github.com/org-rml/rml-template-srv-config
 #
@@ -16,7 +16,7 @@
 global:
 
   labels:
-    ambiente: STAGING
+    ambiente: SANDBOX
     dominio: SERVICE_DOMAIN
     projeto: SERVICE_PROJECT
 
@@ -74,7 +74,7 @@ global:
       targetCPUUtilizationPercentage: 80
 
   configmap:
-    ENVIRONMENT: STAGING
+    ENVIRONMENT: SANDBOX
     SERVER_PORT: "SERVICE_PORT"
     LOG_LEVEL: "INFO"
     DB_HOST: "postgres-dev"
